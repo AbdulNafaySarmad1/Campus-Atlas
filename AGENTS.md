@@ -1,0 +1,3 @@
+# Campus Atlas engineering guide
+
+Read README.md and docs/ARCHITECTURE.md before edits. Keep Rust routing authoritative; do not move graph algorithms to TS or WebAssembly. Keep model responses untrusted and never let them write campus state. Preserve demo-data labeling until verified survey data exists. Do not claim production readiness without deployment controls. No hardcoded secrets. No external service is required. Run cargo fmt, cargo clippy, cargo test, npm test, npm run build, and scripts/browser_test.py after relevant changes. Regenerate graphify-out/graph.json after source changes with graphify update . and use Graphify for navigation; exclude build outputs, cache and node_modules.
