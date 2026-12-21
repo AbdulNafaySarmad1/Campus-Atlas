@@ -1,0 +1,79 @@
+@startuml
+title Campus Atlas | UML class diagram — routing domain
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam classAttributeIconSize 0
+skinparam ArrowColor #46615D
+skinparam class {
+  BackgroundColor #F5F8F4
+  BorderColor #49675D
+  FontColor #193E37
+  HeaderBackgroundColor #E2ECE4
+}
+skinparam package {
+  BorderColor #829B89
+  FontColor #193E37
+  BackgroundColor #FCFCF8
+}
+
+package "Routing domain (graph.rs)" as Domain {
+  class Campus <<struct>> {
+    +name: String
+    +places: Vec<Place>
+    +paths: Vec<Path>
+  }
+  class Place <<struct>> {
+    +id: String
+    +name: String
+    +category: String
+    +x: i32
+    +y: i32
+  }
+  class Path <<struct>> {
+    +id: String
+    +from: String
+    +to: String
+    +meters: u32
+    +accessible: bool
+    +blocked: bool
+  }
+  class Graph <<struct>> {
+    -campus: &Campus
+    -ids: HashMap<&str, usize>
+    -adj: Vec<Vec<(usize, usize)>>
+    -scale: f64
+    --
+    +new(campus): Result<Graph, Error>
+    +routes(...): Result<Vec<Route>, Error>
+    -shortest(...): Option<PathResult>
+  }
+  enum Algorithm {
+    Dijkstra
+    Astar
+  }
+  class Route <<struct>> {
+    +nodes: Vec<String>
+    +edges: Vec<String>
+    +meters: u32
+    +seconds: u32
+    +visited: usize
+  }
+  Campus "1" *-- "1..2000" Place : owns
+  Campus "1" *-- "0..10000" Path : owns
+  Path "0..*" --> "2" Place : endpoint IDs
+  Graph --> "1" Campus : borrows
+  Graph ..> Algorithm : chooses
+  Graph ..> Route : creates
+  Route ..> Place : node IDs
+  Route ..> Path : edge IDs
+}
+
+note right of Graph
+  shortest() implements Dijkstra / A*.
+  routes() uses Yen's alternative-path search.
+  PathResult and Error are diagram shorthand,
+  not additional Rust types.
+end note
+@enduml

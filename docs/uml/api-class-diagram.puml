@@ -1,0 +1,91 @@
+@startuml
+title Campus Atlas | UML class diagram — API and intent
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam classAttributeIconSize 0
+skinparam ArrowColor #46615D
+skinparam class {
+  BackgroundColor #F5F8F4
+  BorderColor #49675D
+  FontColor #193E37
+  HeaderBackgroundColor #E2ECE4
+}
+skinparam package {
+  BorderColor #829B89
+  FontColor #193E37
+  BackgroundColor #FCFCF8
+}
+
+package "HTTP transport" as HTTP {
+  class App <<struct>> {
+    -campus: Arc<Campus>
+  }
+  class Request <<DTO>> {
+    -from: String
+    -to: String
+    -accessible: bool
+    -algorithm: Algorithm
+    -blocked: Vec<String>
+  }
+  class Routes <<DTO>> {
+    -routes: Vec<Route>
+  }
+  class Ask <<DTO>> {
+    -query: String
+  }
+  class "HTTP functions" as HttpFns <<module>> {
+    -app(campus): Router
+    -route(state, request): Result<Json<Routes>, ApiError>
+    -ask(state, request): Result<Json<Intent>, ApiError>
+    -load(path): Result<Campus, Error>
+  }
+  class "SQLite\ncampus(id, data)" as DB <<database>>
+  HttpFns ..> App : state
+  HttpFns ..> Request : accepts
+  HttpFns ..> Ask : accepts
+  HttpFns ..> Routes : returns
+  HttpFns ..> DB : startup load
+}
+
+package "Intent interpretation" as NLP {
+  class Intent <<DTO>> {
+    +from: Option<String>
+    +to: Option<String>
+    +accessible: bool
+    +message: String
+    +source: String
+  }
+  class ModelIntent <<DTO>> {
+    -from: Option<String>
+    -to: Option<String>
+    -accessible: bool
+  }
+  class "Intent functions" as IntentFns <<module>> {
+    +interpret(campus, query): Intent
+    -match_intent(campus, query): Intent
+    -model_intent(campus, query, model): Option<Intent>
+    -validate(campus, value): Option<Intent>
+  }
+  IntentFns ..> ModelIntent : validates
+  IntentFns ..> Intent : returns
+  HttpFns ..> IntentFns : delegates
+}
+
+package "Routing domain (see domain class diagram)" as Domain {
+  class Campus <<struct>>
+  class Graph <<struct>>
+  class Route <<struct>>
+  enum Algorithm {
+    Dijkstra
+    Astar
+  }
+}
+
+App --> "1" Campus : Arc
+Request --> "1" Algorithm : selects
+Routes "1" *-- "0..3" Route : results
+HttpFns ..> Graph : constructs
+IntentFns ..> Campus : checks IDs
+@enduml

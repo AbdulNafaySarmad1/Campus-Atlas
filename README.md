@@ -44,7 +44,7 @@ python scripts/browser_test.py
 
 Use `CHROMIUM_PATH` to override the browser executable. The smoke test starts an isolated temporary database and server.
 
-Documentation: [architecture](docs/ARCHITECTURE.md) · [API](docs/API.md) · [security](docs/SECURITY.md) · [DSA and viva](docs/DSA.md) · [design](docs/DESIGN.md) · [test report](docs/TEST_REPORT.md).
+Documentation: [architecture](docs/ARCHITECTURE.md) · [API](docs/API.md) · [security](docs/SECURITY.md) · [DSA and viva](docs/DSA.md) · [design](docs/DESIGN.md) · [test report](docs/TEST_REPORT.md) · [UML diagrams](docs/uml/README.md).
 
 ## Scope
 

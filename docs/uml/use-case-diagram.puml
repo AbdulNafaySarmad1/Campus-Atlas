@@ -1,0 +1,48 @@
+@startuml
+title Campus Atlas | UML use case diagram
+left to right direction
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 13
+skinparam ArrowColor #46615D
+skinparam actor {
+  BorderColor #193E37
+  FontColor #193E37
+}
+skinparam usecase {
+  BackgroundColor #F5F8F4
+  BorderColor #49675D
+  FontColor #193E37
+}
+skinparam rectangle {
+  BorderColor #193E37
+  FontColor #193E37
+}
+actor "Campus user\n(student, staff, visitor)" as User
+actor "Local Ollama service\n(optional)" as Ollama <<external system>>
+rectangle "Campus Atlas" {
+  usecase "Explore map and search\nbuildings" as Explore
+  usecase "Plan route / select\nendpoints and access mode" as Plan
+  usecase "Calculate route options" as Calculate
+  usecase "View directions and\nchoose alternatives" as Details
+  usecase "Simulate or reopen\npath closures" as Closures
+  usecase "Inspect graph and choose\nrouting algorithm" as Lab
+  usecase "Request natural-language\nroute" as Ask
+  usecase "Resolve campus locations" as Resolve
+  usecase "Interpret with local model" as Model
+
+  Plan ..> Calculate : <<include>>
+  Closures ..> Calculate : <<include>>
+  Ask ..> Resolve : <<include>>
+  Model ..> Resolve : <<extend>>
+}
+
+User -- Explore
+User -- Plan
+User -- Closures
+User -- Details
+User -- Lab
+User -- Ask
+Model -- Ollama
+@enduml
