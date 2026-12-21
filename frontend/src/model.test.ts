@@ -11,16 +11,10 @@ describe("presentation", () => {
     expect(distance(1500)).toBe("1.50 km");
   });
   it("exposes API error", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi
-        .fn()
-        .mockResolvedValue(
-          new Response(JSON.stringify({ error: "unknown origin" }), {
-            status: 400,
-          }),
-        ),
-    );
+    const response = new Response(JSON.stringify({ error: "unknown origin" }), {
+      status: 400,
+    });
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response));
     await expect(api("routes", {})).rejects.toThrow("unknown origin");
   });
   it("returns server route data", async () => {
